@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, ArrowUp, Bot, Braces, Check, CheckCircle2, ChevronRight, CircleDot, Copy,
-  Database, Download, ExternalLink, Github, Globe2, Languages, Map, ScanFace,
+  Database, Download, ExternalLink, Github, Globe2, Languages, Map, ScanFace, Atom, BriefcaseBusiness, ChartNoAxesColumnIncreasing, Monitor, Smartphone, Workflow,
   Gauge, Linkedin, Mail, Menu, Moon, Network, Search, Server, ShieldCheck, Sun, TestTube2, X,
 } from 'lucide-react'
 import { allLanguages, allTechnologies, categoryLabels, projects, type Category, type Language, type Project } from './data/projects'
@@ -11,7 +11,29 @@ type RoutePhase = 'idle' | 'exiting' | 'entering'
 
 const githubUrl = 'https://github.com/sebastroza1'
 const linkedinUrl = 'https://www.linkedin.com/in/sebastian-a-677745276/'
-const featuredProjects = ['landfinder-chile', 'neurofast', 'dataset-quality-calibration-lab']
+const featuredProjects = [
+  'landfinder-chile', 'neurofast', 'dataset-quality-calibration-lab', 'scientific-anomaly-detection',
+  'ml-experiment-tracking-lab', 'distributed-storage-cluster-lab', 'engineering-portfolio-delivery',
+]
+const projectMedia: Record<string, { file: string; label: Record<Language, string> }> = {
+  'dataset-quality-calibration-lab': { file: 'calibration.png', label: { en: 'Reliability diagram · lab data', es: 'Diagrama de fiabilidad · datos de laboratorio' } },
+  'scientific-anomaly-detection': { file: 'anomaly.png', label: { en: 'PR-AUC comparison · synthetic data', es: 'Comparación PR-AUC · datos sintéticos' } },
+  'ml-experiment-tracking-lab': { file: 'tracking.png', label: { en: 'Model validation comparison · lab run', es: 'Comparación de modelos · ejecución de laboratorio' } },
+  'engineering-portfolio-delivery': { file: 'portfolio.jpg', label: { en: 'Portfolio · earlier desktop capture', es: 'Portafolio · captura anterior de escritorio' } },
+}
+
+function trackPointer(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const element = event.currentTarget
+  const rect = element.getBoundingClientRect()
+  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+  element.style.setProperty('--pointer-x', x * 100 + '%')
+  element.style.setProperty('--pointer-y', y * 100 + '%')
+  element.style.setProperty('--parallax-x', (x - 0.5) * 16 + 'px')
+  element.style.setProperty('--parallax-y', (y - 0.5) * 12 + 'px')
+}
+
 const projectIcons = { software: Braces, systems: Server, data: Database, ml: Bot, vision: ScanFace, research: TestTube2, featured: Braces }
 
 const copy = {
@@ -61,7 +83,7 @@ const copy = {
 
 const experience = [
   {
-    company: 'AutismoConecta', startYear: 2026, period: { en: 'September 2026 — present', es: 'Septiembre 2026 — actualidad' },
+    company: 'AutismoConecta', icon: Network, stack: ['Angular', 'Next.js', 'Laravel', 'Linux', 'QA'], startYear: 2026, period: { en: 'September 2026 — present', es: 'Septiembre 2026 — actualidad' },
     role: 'Software Engineer / Cross-functional IT',
     description: {
       en: 'Early-stage Chilean social-impact technology startup connecting neurodivergent people and families with professionals, services and support resources.',
@@ -74,7 +96,7 @@ const experience = [
     result: { en: 'Public evidence is intentionally limited to high-level context and an owner-provided local p75 performance case study; commit-level authorship remains pending verification.', es: 'La evidencia pública se limita intencionalmente al contexto de alto nivel y un caso p75 local proporcionado por el propietario; la autoría por commit sigue pendiente de verificación.' },
   },
   {
-    company: 'TRC Recruitme', startYear: 2025, period: { en: 'August 2025 — March 2026', es: 'Agosto 2025 — marzo 2026' },
+    company: 'TRC Recruitme', icon: Workflow, stack: ['n8n', 'Webhooks', 'Selenium', 'Postman'], startYear: 2025, period: { en: 'August 2025 — March 2026', es: 'Agosto 2025 — marzo 2026' },
     role: 'QA, Automation & Data Integrations',
     description: {
       en: 'Technical, professional and university placement periods followed by continuity under contract in technology-enabled recruitment workflows; individual placement dates are not claimed.',
@@ -98,13 +120,15 @@ const performanceMetrics = [
 ]
 
 const skills = [
-  { icon: Braces, title: { en: 'Full-Stack Engineering', es: 'Ingeniería full-stack' }, scope: { en: 'Professional + independent evidence', es: 'Evidencia profesional + independiente' }, items: ['TypeScript', 'Angular', 'React', 'Next.js', 'Vue 3', 'PHP', 'Laravel', 'Flutter'], links: ['engineering-portfolio-delivery', 'landfinder-chile'] },
-  { icon: Network, title: { en: 'Backend & APIs', es: 'Backend y APIs' }, scope: { en: 'Professional + project evidence', es: 'Evidencia profesional + proyectos' }, items: ['Laravel', 'FastAPI', 'REST APIs', 'Webhooks', 'Pydantic', 'SQLAlchemy', 'Authentication', 'Integrations'], links: ['ml-model-serving-ops', 'landfinder-chile'] },
+  { icon: Monitor, title: { en: 'Frontend', es: 'Frontend' }, scope: { en: 'Professional + independent evidence', es: 'Evidencia profesional + independiente' }, items: ['TypeScript', 'Angular', 'React', 'Next.js', 'Vue 3'], links: ['engineering-portfolio-delivery', 'landfinder-chile'] },
+  { icon: Network, title: { en: 'Backend & APIs', es: 'Backend y APIs' }, scope: { en: 'Professional + project evidence', es: 'Evidencia profesional + proyectos' }, items: ['PHP', 'Laravel', 'FastAPI', 'REST APIs', 'Webhooks', 'Pydantic', 'SQLAlchemy', 'Authentication', 'Integrations'], links: ['ml-model-serving-ops', 'landfinder-chile'] },
   { icon: Server, title: { en: 'Infrastructure & DevOps', es: 'Infraestructura y DevOps' }, scope: { en: 'Professional practice + labs', es: 'Práctica profesional + laboratorios' }, items: ['Linux', 'Nginx', 'PHP-FPM', 'Docker', 'GitHub Actions', 'CI/CD', 'Bash', 'Networking', 'Observability'], links: ['rhel-network-operations-lab', 'storage-performance-observability'] },
   { icon: Database, title: { en: 'Databases & Data Engineering', es: 'Bases de datos e ingeniería de datos' }, scope: { en: 'Professional + project evidence', es: 'Evidencia profesional + proyectos' }, items: ['PostgreSQL/PostGIS', 'MySQL', 'SQL', 'Firebase/Firestore', 'ETL', 'Geospatial data', 'Pandas', 'NumPy'], links: ['dataset-quality-calibration-lab', 'landfinder-chile'] },
-  { icon: ShieldCheck, title: { en: 'Security, QA & Automation', es: 'Seguridad, QA y automatización' }, scope: { en: 'Professional + reproducible labs', es: 'Profesional + laboratorios reproducibles' }, items: ['Playwright', 'pytest', 'Selenium', 'Postman', 'n8n', 'Dry-run safety', 'Least privilege', 'Audit trails'], links: ['web-performance-evidence', 'collaboration-ops-lab'] },
+  { icon: ShieldCheck, title: { en: 'Cybersecurity', es: 'Ciberseguridad' }, scope: { en: 'Professional + reproducible labs', es: 'Profesional + laboratorios reproducibles' }, items: ['Dry-run safety', 'Least privilege', 'Audit trails'], links: ['collaboration-ops-lab'] },
   { icon: CircleDot, title: { en: 'Machine Learning & Computer Vision', es: 'Machine learning y visión computacional' }, scope: { en: 'Independent + academic evidence', es: 'Evidencia independiente + académica' }, items: ['Python', 'PyTorch', 'TensorFlow/Keras', 'scikit-learn', 'MLflow', 'OpenCV', 'Model evaluation', 'Synthetic data'], links: ['mlops-gpu-benchmark-lab', 'scientific-anomaly-detection'] },
-  { icon: TestTube2, title: { en: 'Systems Engineering', es: 'Ingeniería de sistemas' }, scope: { en: 'Academic + independent evidence', es: 'Evidencia académica + independiente' }, items: ['C++17/20', 'CMake', 'Distributed storage', 'Networking', 'Unity', 'AR Foundation', 'Arduino', 'Scientific evaluation'], links: ['cpp-file-integrity-toolkit', 'storage-performance-observability'] },
+  { icon: Smartphone, title: { en: 'Mobile Development', es: 'Desarrollo móvil' }, scope: { en: 'Academic prototyping', es: 'Prototipos académicos' }, items: ['Flutter', 'Unity', 'AR Foundation'], links: ['neurofast', 'ucen-ar-prototype'] },
+  { icon: CheckCircle2, title: { en: 'Quality Assurance', es: 'Aseguramiento de calidad' }, scope: { en: 'Professional + reproducible labs', es: 'Profesional + laboratorios reproducibles' }, items: ['Playwright', 'pytest', 'Selenium', 'Postman', 'n8n'], links: ['web-performance-evidence', 'engineering-portfolio-delivery'] },
+  { icon: TestTube2, title: { en: 'Systems Engineering', es: 'Ingeniería de sistemas' }, scope: { en: 'Academic + independent evidence', es: 'Evidencia académica + independiente' }, items: ['C++17/20', 'CMake', 'Distributed storage', 'Networking', 'Arduino', 'Scientific evaluation'], links: ['cpp-file-integrity-toolkit', 'storage-performance-observability'] },
 ]
 
 const resumes = {
@@ -172,6 +196,7 @@ function usePreferences() {
 function useScrollReveal(route: string) {
   useLayoutEffect(() => {
     const selector = '.section-title, .proof-band, .about-grid, .filter-panel, .project-card, .timeline article, .case-study-grid article, .performance-panel, .education-grid article, .skills-grid article, .contact-copy, .contact-links, .resume-grid article, .resume-note, .detail-content section, .detail-aside'
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     document.documentElement.classList.add('motion-ready')
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -179,7 +204,7 @@ function useScrollReveal(route: string) {
         entry.target.classList.add('is-visible')
         observer?.unobserve(entry.target)
       })
-    }, { threshold: 0.18, rootMargin: '0px 0px -14% 0px' })
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' })
     const motionType = (element: HTMLElement) => {
       if (element.matches('.section-title')) return 'title'
       if (element.matches('.project-card')) return 'card'
@@ -256,13 +281,17 @@ function Header({ language, setLanguage, theme, setTheme, route }: { language: L
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [route])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
-    const previousFocus = document.activeElement as HTMLElement | null
+    const trigger = headerRef.current?.querySelector<HTMLButtonElement>('.menu-button')
     document.body.classList.add('nav-open')
-    const focusTimer = window.setTimeout(() => navRef.current?.querySelector<HTMLButtonElement>('button')?.focus(), 60)
+    navRef.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setOpen(false); return }
+      if (event.key === 'Escape') {
+        trigger?.focus({ preventScroll: true })
+        setOpen(false)
+        return
+      }
       if (event.key !== 'Tab' || !headerRef.current) return
       const focusable = [...headerRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')].filter((element) => element.offsetParent !== null)
       const first = focusable[0]
@@ -272,10 +301,8 @@ function Header({ language, setLanguage, theme, setTheme, route }: { language: L
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      window.clearTimeout(focusTimer)
       document.removeEventListener('keydown', handleKeyDown)
       document.body.classList.remove('nav-open')
-      previousFocus?.focus()
     }
   }, [open])
   const isHomeRoute = route === '/' || route.startsWith('/#')
@@ -324,6 +351,7 @@ function Header({ language, setLanguage, theme, setTheme, route }: { language: L
 function HeroPortrait({ language }: { language: Language }) {
   const [loaded, setLoaded] = useState(false)
   return <figure className="hero-portrait" aria-labelledby="portrait-caption">
+    <div className="portrait-orbit" aria-hidden="true"><span/><span/></div>
     <div className={`portrait-frame ${loaded ? 'image-loaded' : ''}`}>
       <div className="portrait-grid" aria-hidden="true"/>
       <span className="portrait-loader" aria-hidden="true"/>
@@ -345,6 +373,38 @@ function HeroPortrait({ language }: { language: Language }) {
   </figure>
 }
 
+function MetricChange({ value, language }: { value: number; language: Language }) {
+  const display = useRef<HTMLSpanElement>(null)
+  const format = (number: number) => (number > 0 ? '+' : '') + number.toLocaleString(language, { maximumFractionDigits: 1 }) + '%'
+  const finalValue = format(value)
+
+  useEffect(() => {
+    const element = display.current
+    if (!element || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame: number
+    const observation = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observation.disconnect()
+      const start = performance.now()
+      const tick = (now: number) => {
+        const progress = Math.min((now - start) / 540, 1)
+        const current = value * (1 - (1 - progress) ** 3)
+        element.textContent = (current > 0 ? '+' : '') + current.toLocaleString(language, { maximumFractionDigits: 1 }) + '%'
+        if (progress < 1) frame = requestAnimationFrame(tick)
+      }
+      frame = requestAnimationFrame(tick)
+    }, { threshold: 0.7 })
+    observation.observe(element)
+    return () => {
+      observation.disconnect()
+      cancelAnimationFrame(frame)
+      element.textContent = finalValue
+    }
+  }, [finalValue, language, value])
+
+  return <span><span className="sr-only">{finalValue}</span><span ref={display} aria-hidden="true">{finalValue}</span></span>
+}
+
 function AutismoConectaCaseStudy({ language }: { language: Language }) {
   const t = copy[language]
   return <Section id="autismoconecta-case-study" eyebrow="04 / Professional evidence" title={t.caseStudy} className="case-study-section">
@@ -359,10 +419,10 @@ function AutismoConectaCaseStudy({ language }: { language: Language }) {
       <div className="metric-list">{performanceMetrics.map((metric) => {
         const maximum = Math.max(metric.before, metric.after)
         return <div className={`metric-row ${metric.regression ? 'metric-regression' : ''}`} key={metric.key}>
-          <div className="metric-label"><b>{metric.key}</b><span>{metric.change > 0 ? '+' : ''}{metric.change.toLocaleString(language)}%</span></div>
+          <div className="metric-label"><b>{metric.key}</b><MetricChange value={metric.change} language={language}/></div>
           <div className="metric-bars" aria-label={`${metric.key}: ${metric.before} ${metric.unit} before, ${metric.after} ${metric.unit} after`}>
-            <span className="metric-before" style={{ width: `${Math.max(3, metric.before / maximum * 100)}%` }}><i>{metric.before} {metric.unit}</i></span>
-            <span className="metric-after" style={{ width: `${Math.max(3, metric.after / maximum * 100)}%` }}><i>{metric.after} {metric.unit}</i></span>
+            <span className="metric-before" title={language === 'en' ? 'Before · local p75' : 'Antes · p75 local'} style={{ width: `${Math.max(3, metric.before / maximum * 100)}%` }}><i>{metric.before} {metric.unit}</i></span>
+            <span className="metric-after" title={language === 'en' ? 'After · local p75' : 'Después · p75 local'} style={{ width: `${Math.max(3, metric.after / maximum * 100)}%` }}><i>{metric.after} {metric.unit}</i></span>
           </div>
           {(metric.warning || metric.regression) && <span className="metric-warning"><AlertTriangle size={14}/>{metric.regression ? (language === 'en' ? 'Regression, although 0.062 remains below 0.1.' : 'Regresión, aunque 0,062 permanece bajo 0,1.') : (language === 'en' ? 'Improved, but 3.46 s remains above the 2.5 s target.' : 'Mejoró, pero 3,46 s sigue sobre el objetivo de 2,5 s.')}</span>}
         </div>
@@ -380,13 +440,21 @@ function Status({ value }: { value: Project['status'] }) {
 function ProjectCard({ project, language, featured = false }: { project: Project; language: Language; featured?: boolean }) {
   const areas = project.categories.filter((category) => category !== 'featured')
   const Icon = project.slug === 'landfinder-chile' ? Map : projectIcons[areas[0] ?? 'software']
-  return <article className={`project-card ${featured ? 'project-card-featured' : ''}`}>
-    <div className="project-card-top" data-area={areas[0]}><Icon className="project-icon" size={30} aria-hidden="true"/><Status value={project.status}/></div>
+  const media = projectMedia[project.slug]
+  const illustrated = ['landfinder-chile', 'neurofast', 'distributed-storage-cluster-lab'].includes(project.slug)
+  return <article onPointerMove={trackPointer} className={`project-card ${featured ? 'project-card-featured' : ''}`}>
+    <figure className="project-card-top project-preview" data-area={areas[0]} data-project={project.slug}>
+      {media ? <img src={'/assets/projects/' + media.file} alt={media.label[language]} loading="lazy" decoding="async"/> : <div className="preview-art" aria-hidden="true"><Icon className="project-icon" size={32}/></div>}
+      <div className="preview-caption">
+        {(media || illustrated) && <figcaption>{media?.label[language] ?? (language === 'en' ? 'Illustration' : 'Ilustración')}</figcaption>}
+        <Status value={project.status}/>
+      </div>
+    </figure>
     <div className="project-card-body">
       <div className="project-classification"><p className="mono-label">{project.kind}</p><span>{areas.slice(0, 2).map((category) => categoryLabels[category][language]).join(' · ')}</span></div>
       <h3>{project.name}</h3>
       <p className="project-summary">{project.overview[language]}</p>
-      <div className="tag-list">{project.technologies.slice(0, 4).map((tag) => <span key={tag}>{tag}</span>)}</div>
+      <div className="tag-list">{project.technologies.slice(0, 4).map((tag) => <span key={tag}><Braces size={12} aria-hidden="true"/>{tag}</span>)}</div>
     </div>
     <div className="project-card-evidence"><div className="project-result"><b>{copy[language].results}</b><span>{project.results[language]}</span></div>
       <a className="card-link" href={`#/projects/${project.slug}`} aria-label={`${copy[language].details} · ${project.name}`}>{copy[language].details}<ArrowRight size={16}/></a>
@@ -441,8 +509,11 @@ function HomePage({ language }: { language: Language }) {
   const featured = featuredProjects.flatMap((slug) => projects.filter((project) => project.slug === slug))
   const professional = experience[0]
   return <main id="main-content">
-    <section className="hero section-frame">
+    <section className="hero section-frame" onPointerMove={trackPointer}><div className="hero-field" aria-hidden="true"/>
       <div className="hero-copy"><p className="eyebrow">{t.heroKicker}</p><p className="hero-role">{t.heroRole}</p><h1><span className="hero-title-line">{t.heroTitleA}</span><span className="hero-title-line hero-title-accent">{t.heroTitleB}</span></h1><p className="hero-lead">{t.heroBody}</p>
+        <ul className="hero-specialties" aria-label={language === 'en' ? 'Specialties' : 'Especialidades'}>
+          <li><Braces size={14}/>Full-stack</li><li><Server size={14}/>Linux</li><li><Database size={14}/>{language === 'en' ? 'Data' : 'Datos'}</li><li><Atom size={14}/>{language === 'en' ? 'Applied AI' : 'IA aplicada'}</li>
+        </ul>
         <p className="hero-experience"><a href="#/#experience">{t.nav.experience}<ArrowRight size={14}/></a><span>AutismoConecta · TRC Recruitme</span></p>
         <div className="hero-actions">
           <a className="button primary" href="#/projects">{t.viewProjects}<ArrowRight size={17}/></a>
@@ -458,9 +529,12 @@ function HomePage({ language }: { language: Language }) {
     <Section eyebrow={t.nav.projects} title={t.featured} className="featured-section">
       <p className="section-intro">{t.featuredBody}</p>
       <div className="project-grid featured-grid">
-        {featured.map((project, index) => <ProjectCard key={project.slug} project={project} language={language} featured={index === 0}/>)}
-        <article className="project-card">
-          <div className="project-card-top" data-area="professional"><Network className="project-icon" size={30} aria-hidden="true"/></div>
+        {featured.slice(0, 3).map((project, index) => <ProjectCard key={project.slug} project={project} language={language} featured={index === 0}/>)}
+        <article className="project-card" onPointerMove={trackPointer}>
+          <figure className="project-card-top project-preview professional-preview" data-area="professional">
+            <div className="preview-art" aria-hidden="true"><ChartNoAxesColumnIncreasing className="project-icon" size={30}/></div>
+            <figcaption>{language === 'en' ? 'Local p75 · owner-provided' : 'p75 local · aportado por el propietario'}<strong>{performanceMetrics[0].before} s → {performanceMetrics[0].after} s</strong><small>DOMContentLoaded</small></figcaption>
+          </figure>
           <div className="project-card-body">
             <p className="mono-label">{language === 'en' ? 'Professional case study' : 'Caso de estudio profesional'}</p><h3>{professional.company}</h3>
             <p className="project-summary">{professional.description[language]}</p>
@@ -471,12 +545,13 @@ function HomePage({ language }: { language: Language }) {
             <a className="card-link" href="#/#autismoconecta-case-study" aria-label={`${t.details} · ${professional.company}`}>{t.details}<ArrowRight size={16}/></a>
           </div>
         </article>
+        {featured.slice(3).map((project) => <ProjectCard key={project.slug} project={project} language={language}/>)}
       </div>
       <a className="button secondary section-cta" href="#/projects">{t.allProjects}<ArrowRight size={17}/></a>
     </Section>
-    <Section id="experience" eyebrow="03 / Timeline" title={t.experience}><div className="timeline">{experience.map((item) => <article key={item.company}><div className="timeline-marker" aria-hidden="true"><span>{item.startYear}</span></div><div className="timeline-content"><div className="timeline-heading"><div><h3>{item.company}</h3><p>{item.role}</p></div><time>{item.period[language]}</time></div><p>{item.description[language]}</p><p>{item.details[language]}</p><div className="evidence-callout"><CheckCircle2 size={18}/><span>{item.result[language]}</span></div>{item === professional && <a className="card-link" href="#/#autismoconecta-case-study">{t.evidence}<ArrowRight size={16}/></a>}</div></article>)}</div></Section>
+    <Section id="experience" eyebrow="03 / Timeline" title={t.experience}><div className="timeline">{experience.map((item) => <article key={item.company}><div className="timeline-marker" aria-hidden="true"><span><item.icon size={19}/>{item.startYear}</span></div><div className="timeline-content"><div className="timeline-heading"><div><h3>{item.company}</h3><p>{item.role}</p></div><time>{item.period[language]}</time></div><p>{item.description[language]}</p><p>{item.details[language]}</p><div className="tag-list">{item.stack.map((tool) => <span key={tool}>{tool}</span>)}</div><div className="evidence-callout"><CheckCircle2 size={18}/><span>{item.result[language]}</span></div>{item === professional && <a className="card-link" href="#/#autismoconecta-case-study">{t.evidence}<ArrowRight size={16}/></a>}</div></article>)}</div></Section>
     <AutismoConectaCaseStudy language={language}/>
-    <Section eyebrow="05 / Education" title={t.education}><div className="education-grid"><article><p className="mono-label">Universidad Central de Chile</p><h3>Civil Engineering in Computing and Informatics</h3><p>{t.academicPending}</p><div className="tag-list">{['Algorithms', 'Java & OOP', 'Databases', 'Linux & Red Hat', 'Networking', 'Machine Learning', 'Arduino'].map((item) => <span key={item}>{item}</span>)}</div><p>{language === 'en' ? 'Teaching-assistant experience in Physics and Probability.' : 'Experiencia como ayudante en Física y Probabilidad.'}</p></article><article className="recognition-card"><p className="mono-label">Recognition · 2026</p><h3>NeuroFAST</h3><p>{language === 'en' ? 'Selected in the first national stage of the UDD Impacto Emprendedor 2026 competition and participated in formative activities. This does not mean the project won or has clinical validation.' : 'Seleccionado en la primera etapa nacional de Impacto Emprendedor UDD 2026 y participante en actividades formativas. Esto no significa que ganó ni que tenga validación clínica.'}</p><a className="text-link" href="#/projects/neurofast">{t.details}<ChevronRight size={15}/></a></article></div></Section>
+    <Section eyebrow="05 / Education" title={t.education}><div className="education-grid"><article><Atom className="education-icon" size={40} aria-hidden="true"/><p className="mono-label">Universidad Central de Chile</p><h3>Civil Engineering in Computing and Informatics</h3><p>{t.academicPending}</p><div className="tag-list">{['Algorithms', 'Java & OOP', 'Databases', 'Linux & Red Hat', 'Networking', 'Machine Learning', 'Arduino'].map((item) => <span key={item}>{item}</span>)}</div><p>{language === 'en' ? 'Teaching-assistant experience in Physics and Probability.' : 'Experiencia como ayudante en Física y Probabilidad.'}</p></article><article className="recognition-card"><ScanFace className="education-icon" size={40} aria-hidden="true"/><p className="mono-label">Recognition · 2026</p><h3>NeuroFAST</h3><p>{language === 'en' ? 'Selected in the first national stage of the UDD Impacto Emprendedor 2026 competition and participated in formative activities. This does not mean the project won or has clinical validation.' : 'Seleccionado en la primera etapa nacional de Impacto Emprendedor UDD 2026 y participante en actividades formativas. Esto no significa que ganó ni que tenga validación clínica.'}</p><a className="text-link" href="#/projects/neurofast">{t.details}<ChevronRight size={15}/></a></article></div></Section>
     <Section id="skills" eyebrow="06 / Evidence map" title={t.skills}><div className="skills-grid">{skills.map(({ icon: Icon, ...skill }) => <article key={skill.title.en}><Icon/><p className="mono-label">{skill.scope[language]}</p><h3>{skill.title[language]}</h3><ul>{skill.items.map((item) => <li key={item}>{item}</li>)}</ul><div className="skill-links">{skill.links.map((slug) => <a key={slug} href={`#/projects/${slug}`}>{projects.find((project) => project.slug === slug)?.name}<ChevronRight size={13}/></a>)}</div></article>)}</div></Section>
     <Contact language={language}/>
   </main>
@@ -530,7 +605,7 @@ function BackToTop({ language }: { language: Language }) {
 }
 
 function Footer({ language }: { language: Language }) {
-  return <footer><div><b>Sebastián Andrés Astroza Aguayo</b><span>{copy[language].heroRole} · Santiago, Chile</span></div><p>{language === 'en' ? 'Independent portfolio. No affiliation with CERN is implied.' : 'Portafolio independiente. No implica afiliación con CERN.'}</p><span>© 2026</span></footer>
+  return <footer><div><BriefcaseBusiness className="footer-icon" size={20} aria-hidden="true"/><b>Sebastián Andrés Astroza Aguayo</b><span>{copy[language].heroRole} · Santiago, Chile</span></div><p>{language === 'en' ? 'Independent portfolio. No affiliation with CERN is implied.' : 'Portafolio independiente. No implica afiliación con CERN.'}</p><span>© 2026</span></footer>
 }
 
 export default function App() {
@@ -588,5 +663,5 @@ export default function App() {
     } else window.scrollTo({ top: 0 })
   }, [route])
   const detail = route.startsWith('/projects/') ? projects.find((project) => project.slug === route.split('/')[2]) : undefined
-  return <><Header language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} route={route}/><div className={`route-shell route-${phase}`} key={routeKey}>{detail ? <ProjectDetail project={detail} language={language}/> : route === '/projects' ? <ProjectsPage language={language}/> : route === '/resume' ? <ResumePage language={language}/> : <HomePage language={language}/>}</div><Footer language={language}/><BackToTop language={language}/></>
+  return <><div className="scroll-progress" aria-hidden="true"/><Header language={language} setLanguage={setLanguage} theme={theme} setTheme={setTheme} route={route}/><div className={`route-shell route-${phase}`} key={routeKey}>{detail ? <ProjectDetail project={detail} language={language}/> : route === '/projects' ? <ProjectsPage language={language}/> : route === '/resume' ? <ResumePage language={language}/> : <HomePage language={language}/>}</div><Footer language={language}/><BackToTop language={language}/></>
 }
