@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('home presents evidence and keyboard navigation', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /I build reliable systems/i })).toBeVisible()
-  await expect(page.getByText('Engineering evidence, not decorative claims.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Engineering evidence', exact: true })).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await expect(page.getByRole('heading', { name: 'Before / after performance evidence' })).toBeVisible()
@@ -85,7 +85,7 @@ test('contact email can be copied without hiding the written address', async ({ 
 
 test('every published project card resolves to one unique detail route', async ({ page }) => {
   await page.goto('/#/projects')
-  const projectLinks = page.locator('a[href^="#/projects/"]')
+  const projectLinks = page.locator('.page-main .project-grid a[href^="#/projects/"]')
   await expect(projectLinks).toHaveCount(19)
   const links = await projectLinks.evaluateAll((elements) =>
     elements.map((element) => element.getAttribute('href')).filter((href): href is string => Boolean(href)),
@@ -275,6 +275,8 @@ test('primary navigation completes without browser console errors', async ({ pag
 test('reduced motion keeps revealed content visible and navigation usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
+  await expect(page.locator('.hero-title-line').first()).toHaveCSS('opacity', '1')
+  await expect(page.locator('.hero-actions')).toHaveCSS('opacity', '1')
   const proofBand = page.locator('.proof-band')
   await expect(proofBand).toBeVisible()
   await expect(proofBand).toHaveCSS('opacity', '1')
