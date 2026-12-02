@@ -620,6 +620,7 @@ export default function App() {
       const internalNavigation = document.documentElement.dataset.sectionNavigation === id
       delete document.documentElement.dataset.sectionNavigation
       let cancelled = false
+      let arrivedTarget: HTMLElement | null = null
       const timer = window.setTimeout(() => {
         const target = document.getElementById(id)
         if (!target) return
@@ -650,16 +651,20 @@ export default function App() {
               window.setTimeout(() => {
                 if (cancelled) return
                 const heading = target.querySelector<HTMLElement>('h2')
+                arrivedTarget = target
+                target.classList.add('section-arrival')
                 heading?.setAttribute('tabindex', '-1')
                 heading?.focus({ preventScroll: true })
-                target.classList.add('section-arrival')
-                window.setTimeout(() => target.classList.remove('section-arrival'), 700)
               }, reducedMotion ? 0 : 320)
             }))
           }, 80)
         }))
       }, 40)
-      return () => { cancelled = true; window.clearTimeout(timer) }
+      return () => {
+        cancelled = true
+        window.clearTimeout(timer)
+        arrivedTarget?.classList.remove('section-arrival')
+      }
     } else window.scrollTo({ top: 0 })
   }, [route])
   const detail = route.startsWith('/projects/') ? projects.find((project) => project.slug === route.split('/')[2]) : undefined
