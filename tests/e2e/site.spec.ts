@@ -15,6 +15,20 @@ test('home presents evidence and keyboard navigation', async ({ page }) => {
   await expect(page.getByText('Regression, although 0.062 remains below 0.1.')).toBeVisible()
 })
 
+test('theme changes update evidence, contact and About surfaces', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.reload()
+  const surfaces = page.locator('.proof-copy h2, .about-section h2, .performance-heading h3, .contact-section h2')
+  await expect(surfaces).toHaveCount(4)
+  for (const surface of await surfaces.all()) await expect(surface).toHaveCSS('color', 'rgb(11, 24, 38)')
+  await expect(page.locator('.proof-band')).toHaveCSS('background-image', /rgb\(239, 247, 248\)/)
+
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  for (const surface of await surfaces.all()) await expect(surface).toHaveCSS('color', 'rgb(237, 247, 250)')
+  await expect(page.locator('.proof-band')).toHaveCSS('background-image', /rgb\(14, 35, 51\)/)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0a1018')
+})
+
 test('project filters lead to a detailed case study', async ({ page }) => {
   await page.goto('/#/projects')
   await page.getByLabel('Search projects').fill('integrity')
@@ -316,7 +330,7 @@ test('mobile menu traps focus, closes with Escape and restores scrolling', async
   expect(panel).not.toBeNull()
   expect(panel!.width).toBeLessThanOrEqual(360)
   expect(panel!.height).toBeLessThan(page.viewportSize()!.height)
-  await expect(page.locator('.nav-links.open')).toHaveCSS('background-color', 'rgb(7, 21, 34)')
+  await expect(page.locator('.nav-links.open')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Home' })).not.toBeVisible()
   await expect(page.locator('body')).not.toHaveClass(/nav-open/)

@@ -189,7 +189,12 @@ function usePreferences() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
   useEffect(() => { localStorage.setItem('portfolio-language', language); document.documentElement.lang = language }, [language])
-  useEffect(() => { localStorage.setItem('portfolio-theme', theme); document.documentElement.classList.toggle('dark', theme === 'dark') }, [theme])
+  useLayoutEffect(() => {
+    localStorage.setItem('portfolio-theme', theme)
+    const root = document.documentElement
+    root.classList.toggle('dark', theme === 'dark')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim())
+  }, [theme])
   return { language, setLanguage, theme, setTheme }
 }
 
